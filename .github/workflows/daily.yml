@@ -1,0 +1,27 @@
+name: daily
+on:
+  schedule:
+    - cron: "30 10 * * 1-5"   # 台灣時間 18:30，週一到週五
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 gigabyte_2376.py
+      - run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add index.html history.csv
+          git diff --cached --quiet || (git commit -m update && git push)
+          mkdir site && cp index.html history.csv site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
